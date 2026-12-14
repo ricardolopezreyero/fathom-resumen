@@ -37,3 +37,9 @@ queue = "fanthom-resumen-trigger"
 max_batch_size = 1
 max_batch_timeout = 5
 max_retries = 3
+
+# Implementación: las grabaciones de quien dirige Implementación van a su entrada privada (resumen de sesión).
+[[services]]
+binding = "IMPLEMENTACION"
+service = "superleads-implementacion"
+entrypoint = "ResumenDeSesion"

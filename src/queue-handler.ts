@@ -9,6 +9,9 @@ export const MAX_INTENTOS_COLA = 3; // debe coincidir con max_retries del consum
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_CONTENIDO_CHARS = 120;
 
+/** Las cuentas cuyas grabaciones resume Implementación (resumen de sesión con su diseño) y no este servicio. */
+export const DE_IMPLEMENTACION = new Set(['paty@superleads.mx']);
+
 function limpiarEmail(email: string | undefined): string | null {
   const e = (email ?? '').trim().toLowerCase();
   return EMAIL_RE.test(e) ? e : null;
@@ -81,6 +84,15 @@ export async function handleResumenMessage(
   opts: { force?: boolean } = {},
 ): Promise<void> {
   const { folder, recording_id, r2_key, title, created_at, share_url, invitees } = msg;
+
+  // Las de quien dirige Implementación las escribe y las manda Implementación. Si allá falla, lanza y la cola reintenta.
+  if (DE_IMPLEMENTACION.has((msg.colaborador_email ?? '').trim().toLowerCase())) {
+    if (!env.IMPLEMENTACION) throw new Error('Falta el enlace IMPLEMENTACION para las grabaciones de Implementación');
+    const r = await env.IMPLEMENTACION.recibir(msg);
+    await insertLog(env.DB, 'INFO', `→ Implementación (${r.estado}): ${title || recording_id}`, recording_id);
+    await trimLogs(env.DB);
+    return;
+  }
 
   if (!opts.force && await hasResumen(env.DB, recording_id)) {
     await insertLog(env.DB, 'INFO', `— Ya procesado, se omite: ${title || recording_id}`, recording_id);

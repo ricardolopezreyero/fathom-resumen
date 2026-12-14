@@ -10,6 +10,9 @@ export interface Env {
   ASSETS: Fetcher;
   RESEND_API_KEY: string;
   RESEND_WEBHOOK_SECRET: string;
+  // Implementación (superleads-implementacion), su entrada privada ResumenDeSesion: ahí se escriben y se mandan los
+  // resúmenes de quien dirige Implementación, con su propio diseño. Ver DE_IMPLEMENTACION en queue-handler.ts.
+  IMPLEMENTACION?: { recibir(msg: ResumenTriggerMessage): Promise<{ estado: string; motivo?: string }> };
 }
 
 export interface ResumenPersona {
